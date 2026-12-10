@@ -31,15 +31,11 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: "Configurar o SDK do Android"
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-
-
       - name: "Dar permissão de execução ao script do kotlin para roda o build"
-        run: chmod +x ./kotlin
+        run: chmod +x ./gradlew
 
       - name: "Gerar o APK"
-        run: ./kotlin build -m androidApp -p android -v debug
+        run: ./gradlew :androidApp:assembleDebug
 
       - name: "Localizar o APK gerado"
         id: find_apk
