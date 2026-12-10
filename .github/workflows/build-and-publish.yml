@@ -35,12 +35,12 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: "Gerar o APK"
-        run: ./gradlew :androidApp:assembleDebug
+        run: ./gradlew assembleDebug
 
       - name: "Localizar o APK gerado"
         id: find_apk
         run: |
-          APK_PATH=$(find build -name "*.apk" | head -n 1)
+          APK_PATH=app/build/outputs/apk/debug/app-debug.apk
           echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
           echo "APK encontrado em: $APK_PATH"
 
