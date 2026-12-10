@@ -35,7 +35,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: "Gerar o APK"
-        run: ./gradlew :androidApp:assembleDebug
+        run: ./gradlew assembleDebug
 
       - name: "Localizar o APK gerado"
         id: find_apk
