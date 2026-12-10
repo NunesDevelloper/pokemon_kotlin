@@ -1,0 +1,61 @@
+name: Build APK & Publish in Release
+
+#O(s) job(s) só vão executados  quando tiver commit na main
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  #Permissão necessária para criar Releases e subir o APK
+  contents: write
+
+jobs:
+  #Nome do trabalho a ser excutado
+  build-and-release:
+    #Ele vai roda numa "vm", nesse caso um linux(unbuntu)
+    runs-on: ubuntu-latest
+
+    #Passos do build
+    steps:
+      - name: "Baixar o código"
+        uses: actions/checkout@v4
+
+      - name: "Configurar Java"
+        uses: actions/setup-java@v4
+        #confgi do java
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: "Configurar o SDK do Android"
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+
+      - name: "Dar permissão de execução ao script do kotlin para roda o build"
+        run: chmod +x ./kotlin
+
+      - name: "Gerar o APK"
+        run: ./kotlin build -m androidApp -p android -v debug
+
+      - name: "Localizar o APK gerado"
+        id: find_apk
+        run: |
+          APK_PATH=$(find build -name "*.apk" | head -n 1)
+          echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
+          echo "APK encontrado em: $APK_PATH"
+
+      - name: "Publicar na Release do GitHub"
+        #Garande que só quando o códigod e fato estiver na main ele é publicado
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        #config do publish
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Release v1.0.${{ github.run_number }}
+          body: "Build automática gerada a partir do commit ${{ github.sha }}"
+          files: ${{ steps.find_apk.outputs.apk_path }}
+
